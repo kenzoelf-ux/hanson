@@ -1670,9 +1670,24 @@ html[data-theme="dark"] .period-switch{background:var(--panel-3);}
 .plat-table td small{display:block;}
 .plat-table td b{display:block;}
 .plat-table .plat-badge{padding:.05rem .4rem;font-size:.64rem;}
-/* 칸이 좁거나 글씨가 크면 표 대신 플랫폼별로 한 줄씩 */
+/* 칸이 좁거나 글씨가 커도 표를 유지하고 글자만 조절. 239px 이하에서만 한 줄씩 */
 .plat-scroll{container-type:inline-size;}
 @container (max-width: 18.4rem){
+  .plat-table{font-size:14.5px;}
+  .plat-table[data-w="1"]{font-size:13.2px;}
+  .plat-table[data-w="2"]{font-size:11.3px;}
+  .plat-table th{font-size:12.5px;white-space:nowrap;}
+  .plat-table th:first-child,.plat-table td:first-child{width:22%;}
+  .plat-table th,.plat-table td{padding-left:2px;padding-right:2px;}
+  .plat-table td:first-child b{font-size:13.5px;white-space:nowrap;}
+  .plat-table td small{font-size:12px;}
+  .plat-table .plat-badge{font-size:10.5px;padding:1px 5px;white-space:nowrap;}
+}
+@container (max-width: 270px){
+  .plat-table[data-w="1"]{font-size:12px;}
+  .plat-table[data-w="2"]{font-size:9.8px;}
+}
+@container (max-width: 239px){
   .plat-table,.plat-table tbody,.plat-table tr,.plat-table td{display:block;width:auto !important;}
   .plat-table thead{display:none;}
   .plat-table tr{padding:.45rem 0;border-bottom:1px solid var(--border);}
@@ -1891,6 +1906,18 @@ html[data-theme="dark"] .btn.danger{background:#c43228;border-color:#c43228;colo
 html[data-theme="dark"] .settle-note{color:#a9b6c4;}
 html[data-theme="dark"] .field input[type="date"]{color-scheme:dark;}
 @media (min-width: 641px){#step2Expense .cat-btn[data-cat="통신·포스"] .cat-sub{font-size:.53rem;}}
+/* 배달 안내 문구 — 남색 카드의 보색(앰버) 배경 + 진한 남색 글씨. 다크 모드는 카드가 밝아 반대로 */
+.input-card #platformHint.platform-hint,.input-card #step3Block #platformHint{background:#ffc93c;border:1.5px solid #ffe08a;color:#1b2a38;font-weight:800;}
+html[data-theme="dark"] .input-card #platformHint.platform-hint,html[data-theme="dark"] .input-card #step3Block #platformHint{background:#1f3a54;border-color:#ffc93c;color:#ffdf7e;}
+/* ① 입력 카드: 누른 버튼은 항목과 상관없이 붉은색, 안 누른 버튼은 모두 같은 바탕색 */
+#inputCard .mode-btn.active,#inputCard .cat-btn.active,#inputCard .sub-btn.active{background:linear-gradient(140deg,#c4532a,#ad4522) !important;border-color:#ffb08c !important;color:#fff !important;box-shadow:0 4px 12px rgba(0,0,0,.3) !important;}
+#inputCard .mode-btn.active svg.ic,#inputCard .cat-btn.active svg.ic{color:#fff !important;}
+#inputCard .mode-btn:not(.active){background:#334b62;border-color:rgba(255,255,255,.28);color:#eef3f8;box-shadow:none;}
+#inputCard .mode-btn:not(.active) svg.ic{color:#a9c4da;}
+html[data-theme="dark"] #inputCard .mode-btn:not(.active){background:#fcf9f4;border-color:#cec4b4;color:#2b3641;}
+html[data-theme="dark"] #inputCard .mode-btn:not(.active) svg.ic{color:#5b7b98;}
+/* 화면 전체 공통: 선택된 버튼은 모두 붉은색 (날짜 · 필터 · 목록/달력 · 일간/주간/월간 · 집계표 · 추이 차트) */
+.date-quick.active,.fpill.active,.view-switch button.active,.period-switch button.active,.sumtab-btn.active,.st-months button.active,.seg-switch button.active,.trend-pill.active{background:linear-gradient(140deg,#c4532a,#ad4522) !important;border-color:#ad4522 !important;color:#fff !important;}
 @media print{.sumtab-btns,.st-nav,.st-months,.rec-scope{display:none !important;}}
 </style>
 </head>
@@ -3773,7 +3800,9 @@ if (!rows.length) {
 body.innerHTML = '<div class="plat-empty">이 날 배달매출 · 배달정산 입금 기록이 없어요. [매출] → [배달매출]과 [배달정산 입금]을 적으면 플랫폼별로 수수료가 자동 계산돼요.</div>';
 return;
 }
-let html = '<div class="plat-scroll"><table class="plat-table"><thead><tr><th>플랫폼</th><th>배달매출</th><th>정산 입금</th><th>수수료</th></tr></thead><tbody>';
+const platMax = Math.max.apply(null, rows.map(function (r) { return Math.max(r.sales, r.settled); }));
+const platW = platMax >= 1e7 ? 2 : (platMax >= 1e6 ? 1 : 0);
+let html = '<div class="plat-scroll"><table class="plat-table" data-w="' + platW + '"><thead><tr><th>플랫폼</th><th>배달매출</th><th>정산 입금</th><th>수수료</th></tr></thead><tbody>';
 rows.forEach(function (r) {
 let diff = '—';
 if (r.sales > 0 && r.status !== 'unsettled') diff = fmt(r.fee) + (r.rate !== null && r.status === 'calc' && r.rate > 0 ? '<small>' + r.rate.toFixed(1) + '%</small>' : '');

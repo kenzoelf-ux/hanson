@@ -1,5 +1,5 @@
 const PREFIX = 'hanson-';
-const CACHE = 'hanson-v24-11';
+const CACHE = 'hanson-v24-13';
 const ASSETS = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png', './apple-touch-icon.png', './favicon.ico'];
 self.addEventListener('install', e => {
   // cache:'reload' — 브라우저에 남은 예전 파일 말고 서버의 새 파일을 받는다
